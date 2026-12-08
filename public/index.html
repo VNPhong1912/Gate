@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#13202B" />
+  <title>Cổng — Chuyển file trực tiếp không lưu trữ</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="globalDropOverlay" class="drop-overlay" hidden>
+    <div class="drop-overlay-frame">
+      <p class="drop-overlay-title">Thả vào đây để treo file lên cổng</p>
+      <p class="drop-overlay-sub">File vẫn nằm trên máy bạn cho tới khi đầu bên kia bấm Lấy về</p>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1 class="brand-name">Cổng</h1>
+          <p class="brand-tagline">Truyền thẳng giữa các thiết bị, không tài khoản, 0 byte lưu trữ</p>
+        </div>
+      </div>
+
+      <div class="connection-pill" id="connectionPill" data-state="connecting">
+        <span class="status-dot"></span>
+        <span id="connectionText">Đang mở cổng...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- CỘT TRÁI: THẺ CỔNG (MÃ SỐ + QR + THIẾT BỊ TRONG CỔNG) -->
+    <aside class="gate-ticket" aria-label="Thông tin cổng hiện tại">
+      <div class="ticket-upper">
+        <div class="ticket-header-row">
+          <span class="ticket-caption">Mã cổng đang mở</span>
+          <button type="button" class="text-btn" id="copyLinkBtn" title="Sao chép đường dẫn vào cổng">
+            Chép đường dẫn
+          </button>
+        </div>
+
+        <div class="portal-code-display" id="portalCodeDisplay">----</div>
+
+        <div class="qr-frame" id="qrContainer" aria-live="polite">
+          <div class="qr-placeholder">Đang tạo mã QR...</div>
+        </div>
+
+        <p class="qr-hint" id="qrUrlHint">Quét bằng camera điện thoại để bước thẳng vào cổng này</p>
+
+        <div class="ip-switcher" id="ipSwitcherRow" hidden>
+          <label for="ipSelect">Địa chỉ mạng:</label>
+          <select id="ipSelect"></select>
+        </div>
+
+        <div class="ticket-actions">
+          <button type="button" class="btn btn-secondary" id="newPortalBtn">
+            Đổi mã mới
+          </button>
+          <button type="button" class="btn btn-outline" id="toggleJoinBtn" aria-expanded="false">
+            Sang cổng khác
+          </button>
+        </div>
+
+        <form id="joinPortalForm" class="join-form" hidden>
+          <input
+            type="text"
+            id="joinCodeInput"
+            placeholder="Nhập 4 số hoặc tên cổng (vd: tiem-in)"
+            maxlength="24"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary">Vào</button>
+        </form>
+      </div>
+
+      <div class="ticket-divider" aria-hidden="true">
+        <span class="notch notch-left"></span>
+        <span class="perforation"></span>
+        <span class="notch notch-right"></span>
+      </div>
+
+      <div class="ticket-lower">
+        <div class="section-head">
+          <h2 class="section-title">Thiết bị trong cổng</h2>
+          <span class="count-badge" id="peerCountBadge">1 máy</span>
+        </div>
+
+        <ul class="peer-list" id="peerList"></ul>
+
+        <div class="gate-controls">
+          <label class="switch-row">
+            <span class="switch-copy">
+              <strong>Tự hủy sau 1 lần lấy</strong>
+              <small>Lấy đủ 100% là dọn sạch khỏi cổng ngay</small>
+            </span>
+            <input type="checkbox" id="burnToggle" checked />
+          </label>
+
+          <label class="switch-row">
+            <span class="switch-copy">
+              <strong>Khóa chốt 1-1</strong>
+              <small>Chặn máy thứ 3 bước vào khi đã đủ 2 máy</small>
+            </span>
+            <input type="checkbox" id="lockToggle" />
+          </label>
+
+          <label class="switch-row">
+            <span class="switch-copy">
+              <strong>Tự động tải về máy này</strong>
+              <small> Tiện cho tiệm in: khách vừa thả là tự nhận luôn</small>
+            </span>
+            <input type="checkbox" id="autoReceiveToggle" />
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CỘT PHẢI: KHOANG TRUYỀN TRỰC TIẾP -->
+    <section class="portal-chamber" aria-label="Khoang thả và nhận file">
+      <div class="drop-hatch" id="dropHatch" tabindex="0" role="button" aria-label="Chọn hoặc kéo thả file vào cổng">
+        <input type="file" id="fileInput" multiple hidden />
+        <div class="hatch-icon" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12m0-12 4 4m-4-4-4 4"/>
+            <path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/>
+          </svg>
+        </div>
+        <div class="hatch-text">
+          <h2>Kéo file thả vào cổng hoặc bấm để chọn</h2>
+          <p>
+            Có thể nhấn <kbd>Ctrl</kbd> + <kbd>V</kbd> để dán thẳng ảnh chụp màn hình.
+            File không tải lên server trước — chỉ chảy thẳng sang máy nhận khi bên kia bấm lấy.
+          </p>
+        </div>
+      </div>
+
+      <form class="text-pass-form" id="textPassForm">
+        <input
+          type="text"
+          id="quickTextInput"
+          placeholder="Hoặc dán nhanh đường dẫn, mã OTP, đoạn chữ cần ném sang máy kia..."
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn-primary">Thả chữ</button>
+      </form>
+
+      <div id="receiptBanner" class="receipt-banner" hidden></div>
+
+      <div class="shelf-container">
+        <div class="shelf-header">
+          <h2 class="section-title">Đang nằm trên cổng <span id="itemCountText">(0)</span></h2>
+          <button type="button" class="text-btn danger-text" id="clearShelfBtn" hidden>
+            Dọn sạch cổng
+          </button>
+        </div>
+
+        <div id="emptyShelf" class="empty-shelf">
+          <p class="empty-title">Cổng đang trống</p>
+          <p class="empty-desc">
+            Quét mã QR bên trái trên điện thoại (hoặc mở cùng mã cổng trên máy khác), sau đó thả file từ bất kỳ chiều nào.
+          </p>
+        </div>
+
+        <ul class="item-list" id="itemList"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="/qr.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

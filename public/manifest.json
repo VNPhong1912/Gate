@@ -1,0 +1,16 @@
+{
+  "name": "Cổng — Chuyển file không lưu trữ",
+  "short_name": "Cổng",
+  "description": "Kéo file thả vào cổng, bên kia lấy trực tiếp. Không tài khoản, không lưu trữ.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#EEF2F5",
+  "theme_color": "#13202B",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
