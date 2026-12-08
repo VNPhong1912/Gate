@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: cong-portal
+    runtime: python
+    plan: free
+    buildCommand: "echo 'Zero dependencies - ready'"
+    startCommand: "python -u server.py"
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.0"
